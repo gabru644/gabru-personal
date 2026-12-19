@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>thewomensglam — Modern Indian Women’s Beauty Salon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F7D6DC',
+            blush: '#E07A94',
+            plum: '#4B0F1E',
+            gold: '#CC5671',
+            rosewood: '#8E2B44',
+            hairline: '#B23C59',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #F7D6DC; color: #4B0F1E; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fadeIn { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-ivory text-plum antialiased selection:bg-blush selection:text-plum">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // =========================================================================
+    // SALON CONFIGURATION (Edit this object to customize your salon in seconds)
+    // =========================================================================
+    const SALON_CONFIG = {
+      brandName: 'thewomensglam',
+      ownerName: 'Meenakshi',
+      ownerTitle: 'Beauty Specialist · 20+ Years Experience',
+      establishedYear: 2006,
+      tagline: 'Your Signature Glow, Effortlessly Crafted',
+      whatsappNumber: '919616416739',
+      phoneDisplay: '+91 9616416739',
+      email: 'hello@thewomensglam.in',
+      // Paste your Google Apps Script Web App URL OR Formspree URL below to collect festive offer emails:
+      newsletterWebhookUrl: 'https://script.google.com/macros/s/AKfycbxvHZ1Strb4faZ0ysuI0-inkkKx0vi1ue8gmP5ZAwi3bgZC5g001UQDA8bdykRWiyyFdg/exec',
+      instagram: '@thewomensglam.in',
+      gstRate: 0.18,
+      atHomeFee: 199,
+      heroImage: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80',
+      promoCodes: {
+        GLAM15: { type: 'percent', value: 15, label: '15% off Wedding Season Offer' },
+        FIRST10: { type: 'percent', value: 10, label: '10% off First Visit' },
+        FESTIVE500: { type: 'flat', value: 500, minSubtotal: 2500, label: '₹500 off on ₹2,500+' }
+      },
+      branches: [
+        {
+          id: 'twg_branch',
+          name: 'thewomensglam',
+          area: 'Arogya Sadan Chauraha',
+          address: 'In front of Shri Bala Ji Homeo Pathy Store, Awas Vikas, 253/2, KK Puri Colony, Jhansi',
+          hours: '10:30 AM – 8:30 PM',
+          mapsUrl: 'https://maps.app.goo.gl/gfwphLSVsGo82ida8'
+        }
+      ]
+    };
+
+    const CATEGORY_IMAGES = {
+      'Hair Care & Color': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80',
+      'Skin & Facials': 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80',
+      'Waxing & Threading': 'https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=600&q=80',
+      'Bridal & Party Makeup': 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=600&q=80',
+      'Nails & Mehndi': 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80',
+      'Spa & Body': 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=600&q=80'
+    };
+
+    const CATEGORIES = [
+      'All Services',
+      'Hair Care & Color',
+      'Skin & Facials',
+      'Waxing & Threading',
+      'Bridal & Party Makeup',
+      'Nails & Mehndi',
+      'Spa & Body'
+    ];
+
+    const SERVICES = [
+      { id: 's1', name: 'Precision Haircut & Blowdry', category: 'Hair Care & Color', duration: 45, price: 699, desc: 'Tailored cut with nourishing wash and salon blowout.', bestseller: true },
+      { id: 's2', name: 'Global Hair Color', category: 'Hair Care & Color', duration: 120, price: 2999, desc: 'Ammonia-free rich color tailored to Indian undertones.', bestseller: true },
+      { id: 's3', name: 'Hand-Painted Balayage', category: 'Hair Care & Color', duration: 180, price: 4999, desc: 'Soft sun-kissed dimensional highlights with gloss toner.', bestseller: false },
+      { id: 's4', name: 'Keratin / Hair Botox Treatment', category: 'Hair Care & Color', duration: 150, price: 4499, desc: 'Frizz control, mirror shine, and deep protein repair.', bestseller: true },
+      { id: 's5', name: 'Hair Smoothening', category: 'Hair Care & Color', duration: 180, price: 3999, desc: 'Silky straight manageable hair with heat-protectant care.', bestseller: false },
+      { id: 's6', name: 'Moroccan Oil Hair Spa', category: 'Hair Care & Color', duration: 60, price: 1199, desc: 'Deep conditioning mask, steam therapy, and scalp massage.', bestseller: false },
+
+      { id: 's7', name: 'HydraFacial Glow', category: 'Skin & Facials', duration: 60, price: 2499, desc: 'Deep pore cleansing, exfoliation, hydration, and LED finish.', bestseller: true },
+      { id: 's8', name: 'De-Tan Brightening Cleanup', category: 'Skin & Facials', duration: 40, price: 699, desc: 'Instant tan removal and soothing botanical mask.', bestseller: false },
+      { id: 's9', name: 'Bridal Radiance Facial', category: 'Skin & Facials', duration: 75, price: 2199, desc: 'Luminous 7-step ritual for glass-skin bridal prep.', bestseller: true },
+      { id: 's10', name: 'Gold & Diamond Facial', category: 'Skin & Facials', duration: 65, price: 1799, desc: 'Revitalizing anti-dullness facial for festive events.', bestseller: false },
+      { id: 's11', name: 'Organic Fruit Cleanup', category: 'Skin & Facials', duration: 35, price: 549, desc: 'Gentle fresh fruit enzyme polish for sensitive skin.', bestseller: false },
+
+      { id: 's12', name: 'Eyebrow & Upper Lip Threading', category: 'Waxing & Threading', duration: 15, price: 120, desc: 'Clean, defined shaping with cooling aloe finish.', bestseller: true },
+      { id: 's13', name: 'Rica Liposoluble Wax (Arms & Legs)', category: 'Waxing & Threading', duration: 50, price: 1299, desc: 'Gentle Italian wax that removes tan and leaves skin soft.', bestseller: true },
+      { id: 's14', name: 'Full Body Rica Wax', category: 'Waxing & Threading', duration: 90, price: 2499, desc: 'Complete smooth finish with single-use hygiene kits.', bestseller: false },
+
+      { id: 's15', name: 'HD Bridal Makeup', category: 'Bridal & Party Makeup', duration: 150, price: 11999, desc: 'Camera-ready long-wear bridal glam with lash & hair styling.', bestseller: true },
+      { id: 's16', name: 'Airbrush Bridal Makeup', category: 'Bridal & Party Makeup', duration: 150, price: 15999, desc: 'Featherlight waterproof finish ideal for Indian weddings.', bestseller: false },
+      { id: 's17', name: 'Engagement / Sangeet Makeup', category: 'Bridal & Party Makeup', duration: 120, price: 6999, desc: 'Luminous cocktail or sangeet look with statement hair.', bestseller: true },
+      { id: 's18', name: 'Party Glam Makeup', category: 'Bridal & Party Makeup', duration: 75, price: 3499, desc: 'Soft glam base, defined eyes, and blowout or waves.', bestseller: false },
+      { id: 's19', name: 'Saree / Dupatta Draping', category: 'Bridal & Party Makeup', duration: 25, price: 599, desc: 'Crisp pleats and secure bridal dupatta pinning.', bestseller: false },
+      { id: 's20', name: 'Bridal Makeup Trial', category: 'Bridal & Party Makeup', duration: 90, price: 2499, desc: 'Test your bridal base, eye look, and lip shade beforehand.', bestseller: false },
+
+      { id: 's21', name: 'Gel Manicure', category: 'Nails & Mehndi', duration: 50, price: 899, desc: 'Cuticle care, shaping, and chip-free high-gloss gel polish.', bestseller: true },
+      { id: 's22', name: 'Luxury Spa Pedicure', category: 'Nails & Mehndi', duration: 60, price: 999, desc: 'Rose petal soak, scrub, heel buff, mask, and foot massage.', bestseller: false },
+      { id: 's23', name: 'Acrylic / Gel Nail Extensions', category: 'Nails & Mehndi', duration: 90, price: 1899, desc: 'Custom length and shape with choice of classic or French finish.', bestseller: false },
+      { id: 's24', name: 'Arabic / Bridal Mehndi', category: 'Nails & Mehndi', duration: 90, price: 1499, desc: 'Intricate natural henna stain for festive & bridal hands.', bestseller: false },
+
+      { id: 's25', name: 'Head, Neck & Shoulder Massage', category: 'Spa & Body', duration: 40, price: 799, desc: 'Stress-relieving warm oil massage for instant calm.', bestseller: false },
+      { id: 's26', name: 'Aromatherapy Full Body Massage', category: 'Spa & Body', duration: 60, price: 1999, desc: 'Essential oil relaxation ritual to restore energy.', bestseller: true },
+      { id: 's27', name: 'Bridal Body Polishing', category: 'Spa & Body', duration: 75, price: 2499, desc: 'Exfoliating walnut-saffron scrub and glowing body wrap.', bestseller: false }
+    ];
+
+    const PACKAGES = [
+      {
+        id: 'pkg-silver',
+        name: 'Silver Glow',
+        sessions: '1 Session',
+        originalPrice: 4600,
+        price: 3499,
+        badge: 'Festive Favorite',
+        services: ['Fruit Cleanup', 'Full Arms & Legs Rica Wax', 'Eyebrow & Upper Lip Threading', 'Gel Manicure', 'Classic Blowdry']
+      },
+      {
+        id: 'pkg-gold',
+        name: 'Gold Bridal',
+        sessions: '2 Sessions',
+        originalPrice: 9800,
+        price: 7499,
+        badge: 'Most Popular',
+        featured: true,
+        services: ['Bridal Radiance Facial', 'Full Body Rica Wax', 'Bridal Body Polishing', 'Moroccan Oil Hair Spa', 'Luxury Spa Pedicure', 'Gel Manicure']
+      },
+      {
+        id: 'pkg-platinum',
+        name: 'Platinum Royal Pre-Bridal',
+        sessions: '3 Sessions',
+        originalPrice: 17500,
+        price: 12999,
+        badge: 'Royal Experience',
+        services: ['HydraFacial Glow', 'Keratin / Hair Botox', 'Full Body Rica Wax', 'Bridal Body Polishing', 'Bridal Makeup Trial', 'Arabic Mehndi', 'Gel Extensions & Spa Pedicure']
+      }
+    ];
+
+    const STYLISTS = [
+      { id: 'st1', name: 'Ananya Sharma', role: 'Bridal Makeup Director', exp: '9 yrs', rating: 4.9, skills: 'HD & Airbrush Bridal, Sangeet Glam', grad: 'from-[#E07A94] to-[#6D1D32]', img: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=400&q=80' },
+      { id: 'st2', name: 'Meera Nair', role: 'Senior Hair Stylist', exp: '8 yrs', rating: 4.9, skills: 'Balayage, Keratin, Bridal Updos', grad: 'from-[#CC5671] to-[#6D1D32]', img: 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=400&q=80' },
+      { id: 'st3', name: 'Kavya Verma', role: 'Lead Skin Aesthetician', exp: '7 yrs', rating: 4.8, skills: 'HydraFacial, Bridal Skin Prep', grad: 'from-[#F7D6DC] to-[#8E2B44]', img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80' },
+      { id: 'st4', name: 'Riya Kapoor', role: 'Nail & Mehndi Artist', exp: '6 yrs', rating: 4.9, skills: 'Gel Extensions, Bridal Henna', grad: 'from-[#E07A94] to-[#4B0F1E]', img: 'https://images.unsplash.com/photo-1598550874175-4d0ef436c909?auto=format&fit=crop&w=400&q=80' },
+      { id: 'st5', name: 'Pooja Deshmukh', role: 'Spa & Body Specialist', exp: '7 yrs', rating: 4.8, skills: 'Aromatherapy, Body Polishing', grad: 'from-[#CC5671] to-[#8E2B44]', img: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=400&q=80' },
+      { id: 'st6', name: 'Simran Kaur', role: 'Party Glam & Draping', exp: '5 yrs', rating: 4.9, skills: 'Soft Glam, Saree & Dupatta Draping', grad: 'from-[#F7D6DC] to-[#B23C59]', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80' }
+    ];
+
+    const GALLERY_ITEMS = [
+      { id: 'g1', category: 'Bridal', title: 'Royal Ivory & Gold Bridal Look', serviceId: 's15', beforeLabel: 'Natural Prep', afterLabel: 'HD Bridal Finish', gradBefore: 'from-[#F7D6DC] to-[#E07A94]', gradAfter: 'from-[#CC5671] to-[#4B0F1E]', img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80' },
+      { id: 'g2', category: 'Hair Color', title: 'Warm Caramel Balayage', serviceId: 's3', beforeLabel: 'Uncolored Base', afterLabel: 'Balayage Gloss', gradBefore: 'from-[#6D1D32] to-[#4B0F1E]', gradAfter: 'from-[#B23C59] to-[#E07A94]', img: 'https://images.unsplash.com/photo-1522337094846-8a818192de1f?auto=format&fit=crop&w=700&q=80' },
+      { id: 'g3', category: 'Skin Glow', title: 'Pre-Bridal HydraFacial Radiance', serviceId: 's7', beforeLabel: 'Dull & Dehydrated', afterLabel: 'Glass-Skin Glow', gradBefore: 'from-[#E07A94] to-[#CC5671]', gradAfter: 'from-[#F7D6DC] to-[#E07A94]', img: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=700&q=80' },
+      { id: 'g4', category: 'Nail Art', title: 'Minimal Pearl Gel Extensions', serviceId: 's23', beforeLabel: 'Bare Nails', afterLabel: 'Pearl Gel Set', gradBefore: 'from-[#E07A94] to-[#B23C59]', gradAfter: 'from-[#F7D6DC] to-[#C8A265]', img: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=700&q=80' }
+    ];
+
+    const REVIEWS = [
+      { id: 'r1', name: 'Neha Singh', service: 'HD Bridal Makeup', rating: 5, text: 'Ananya made me feel like myself on my wedding day—just glowing and camera-ready for 14 hours straight.' },
+      { id: 'r2', name: 'Aishwarya Iyer', service: 'HydraFacial Glow', rating: 5, text: 'Immaculate hygiene and calm spa vibes. My skin looked noticeably brighter right after the first session.' },
+      { id: 'r3', name: 'Priya Malhotra', service: 'Balayage', rating: 5, text: 'Meera nailed a warm honey tone that blends seamlessly with my natural dark hair without harsh dryness.' },
+      { id: 'r4', name: 'Shruti Joshi', service: 'Gold Bridal Package', rating: 5, text: 'Everything was organized so smoothly across my two pre-bridal visits. Worth every rupee.' },
+      { id: 'r5', name: 'Tanya Bhatia', service: 'Gel Manicure', rating: 5, text: 'Three weeks later and my gel manicure still looks fresh. Loved the warm rosewood palette too!' },
+      { id: 'r6', name: 'Divya Rao', service: 'At-Home Service', rating: 4.8, text: 'Booked party glam and saree draping at home. They arrived on time with sealed single-use kits.' },
+      { id: 'r7', name: 'Sakshi Gupta', service: 'Keratin Treatment', rating: 5, text: 'Monsoon frizz is completely gone and my hair still has natural bounce.' },
+      { id: 'r8', name: 'Anjali Menon', service: 'Aromatherapy Massage', rating: 5, text: 'The quietest, most relaxing hour I have had in months. Will definitely book the monthly membership.' }
+    ];
+
+    const FAQS = [
+      { q: 'What hygiene standards does thewomensglam follow?', a: 'We use single-use sealed wax cartridges, disposable towels, sanitized metal tools, and fresh brush sets for every bridal and facial appointment.' },
+      { q: 'Do you offer bridal makeup trials?', a: 'Yes! You can book a 90-minute Bridal Makeup Trial (₹2,499) to finalize your base finish, eye look, and lip shade before your big day.' },
+      { q: 'Where is the At-Home Salon Service available?', a: 'At-home services are available within a 10 km radius of our Jhansi studio. Enter your 6-digit pincode during Step 2 of booking to schedule a visit.' },
+      { q: 'Can I reschedule or cancel my appointment?', a: 'Yes, you can reschedule or cancel directly inside the "My Bookings" drawer anytime before your appointment.' },
+      { q: 'Which payment methods are accepted?', a: 'In this demo checkout, you can preview Pay at Salon, UPI / QR, and Card/NetBanking options. At the studio we accept UPI, cards, and cash.' },
+      { q: 'How does the Build Your Own Combo discount work?', a: 'Select 3 or more individual services to unlock 10% off automatically, or 5 or more services to unlock 15% off.' }
+    ];
+
+    const TIME_SLOTS = {
+      Morning: [
+        { time: '10:30 AM', booked: false },
+        { time: '11:15 AM', booked: true },
+        { time: '11:45 AM', booked: false }
+      ],
+      Afternoon: [
+        { time: '12:30 PM', booked: false },
+        { time: '01:30 PM', booked: true },
+        { time: '02:30 PM', booked: false },
+        { time: '03:30 PM', booked: false }
+      ],
+      Evening: [
+        { time: '04:30 PM', booked: false },
+        { time: '05:30 PM', booked: true },
+        { time: '06:30 PM', booked: false },
+        { time: '07:15 PM', booked: false }
+      ]
+    };
+
+    const formatINR = (num) => '₹' + Number(num || 0).toLocaleString('en-IN');
+
+    // Simple SVG Icons
+    const Icon = ({ path, className = 'w-4 h-4' }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        {path}
+      </svg>
+    );
+
+    const Icons = {
+      Search: (p) => <Icon {...p} path={<><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></>} />,
+      Heart: (p) => <Icon {...p} path={<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>} />,
+      Check: (p) => <Icon {...p} path={<path d="M20 6 9 17l-5-5"/>} />,
+      Plus: (p) => <Icon {...p} path={<><path d="M5 12h14"/><path d="M12 5v14"/></>} />,
+      X: (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />,
+      Menu: (p) => <Icon {...p} path={<><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>} />,
+      Clock: (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>} />,
+      Star: (p) => <Icon {...p} path={<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>} />,
+      ChevronDown: (p) => <Icon {...p} path={<path d="m6 9 6 6 6-6"/>} />,
+      MessageCircle: (p) => <Icon {...p} path={<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>} />,
+      Phone: (p) => <Icon {...p} path={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>} />,
+      Sparkles: (p) => <Icon {...p} path={<><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></>} />,
+      MapPin: (p) => <Icon {...p} path={<><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>} />,
+      User: (p) => <Icon {...p} path={<><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>} />,
+      LogOut: (p) => <Icon {...p} path={<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></>} />
+    };
+
+    const useLocalStorage = (key, initial) => {
+      const [val, setVal] = useState(() => {
+        try {
+          const item = localStorage.getItem(key);
+          return item ? JSON.parse(item) : initial;
+        } catch { return initial; }
+      });
+      useEffect(() => {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }, [key, val]);
+      return [val, setVal];
+    };
+
+    function BeforeAfterSlider({ item }) {
+      const [pos, setPos] = useState(50);
+      const [imgErr, setImgErr] = useState(false);
+      return (
+        <div className="relative h-64 rounded-2xl overflow-hidden border border-hairline select-none group">
+          {/* After layer */}
+          <div className={`absolute inset-0 bg-gradient-to-br ${item.gradAfter} flex items-end justify-end p-4`}>
+            {!imgErr && (
+              <img
+                src={item.img}
+                alt={item.title}
+                onError={() => setImgErr(true)}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-plum/45 via-transparent to-transparent" />
+            <span className="relative z-10 text-[11px] font-medium bg-plum/75 text-ivory px-2.5 py-1 rounded-full backdrop-blur">{item.afterLabel}</span>
+          </div>
+
+          {/* Before layer */}
+          <div
+            className="absolute inset-y-0 left-0 overflow-hidden"
+            style={{ width: `${pos}%` }}
+          >
+            <div className={`relative w-full h-full bg-gradient-to-br ${item.gradBefore} flex items-end justify-start p-4`}>
+              {!imgErr && (
+                <img
+                  src={item.img}
+                  alt={`${item.title} before`}
+                  className="absolute inset-0 h-full max-w-none object-cover grayscale brightness-95 contrast-90"
+                  style={{ width: '100vw' }}
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-plum/40 via-transparent to-transparent" />
+              <span className="relative z-10 text-[11px] font-medium bg-ivory/90 text-plum px-2.5 py-1 rounded-full whitespace-nowrap">{item.beforeLabel}</span>
+            </div>
+          </div>
+
+          {/* Divider handle */}
+          <div className="absolute inset-y-0 w-0.5 bg-ivory shadow cursor-ew-resize z-10" style={{ left: `${pos}%` }}>
+            <div className="w-7 h-7 -ml-3.5 rounded-full bg-ivory border border-gold shadow-md flex items-center justify-center text-plum text-[10px] font-bold absolute top-1/2 -translate-y-1/2">
+              ↔
+            </div>
+          </div>
+          <input
+            type="range"
+            min="5"
+            max="95"
+            value={pos}
+            onChange={(e) => setPos(Number(e.target.value))}
+            aria-label={`Compare before and after for ${item.title}`}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20"
+          />
+        </div>
+      );
+    }
+
+    function SafeAvatar({ src, name, grad }) {
+      const [err, setErr] = useState(false);
+      if (err || !src) {
+        return (
+          <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${grad} shrink-0 flex items-center justify-center font-serif text-xl text-ivory`}>
+            {name.split(' ').map(n => n[0]).join('')}
+          </div>
+        );
+      }
+      return (
+        <img
+          src={src}
+          alt={name}
+          onError={() => setErr(true)}
+          className="w-16 h-16 rounded-2xl object-cover shrink-0 border border-hairline"
+        />
+      );
+    }
+
+    function ServiceImage({ category }) {
+      const [err, setErr] = useState(false);
+      const src = CATEGORY_IMAGES[category];
+      if (err || !src) {
+        return <div className="h-36 w-full bg-gradient-to-br from-blush to-gold/30" />;
+      }
+      return (
+        <img
+          src={src}
+          alt={category}
+          onError={() => setErr(true)}
+          loading="lazy"
+          className="h-36 w-full object-cover group-hover:scale-105 transition duration-500"
+        />
+      );
+    }
+
+    function App() {
+      const [showPromo, setShowPromo] = useState(true);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [branch, setBranch] = useLocalStorage('twg_branch', 'twg_branch');
+      const [cart, setCart] = useLocalStorage('twg_cart', []);
+      const [favorites, setFavorites] = useLocalStorage('twg_favs', []);
+      const [bookings, setBookings] = useLocalStorage('twg_bookings', []);
+      const [appliedPromo, setAppliedPromo] = useLocalStorage('twg_promo', '');
+      const [promoInput, setPromoInput] = useState('');
+      const [includeGst, setIncludeGst] = useState(true);
+      const [heroImgErr, setHeroImgErr] = useState(false);
+
+      const [search, setSearch] = useState('');
+      const [activeCategory, setActiveCategory] = useState('All Services');
+      const [sortBy, setSortBy] = useState('popular');
+      const [galleryFilter, setGalleryFilter] = useState('All');
+      const [lightboxItem, setLightboxItem] = useState(null);
+      const [openFaq, setOpenFaq] = useState(0);
+      const [membershipAnnual, setMembershipAnnual] = useState(true);
+
+      // Drawers & modals
+      const [bookingOpen, setBookingOpen] = useState(false);
+      const [myBookingsOpen, setMyBookingsOpen] = useState(false);
+      const [accountOpen, setAccountOpen] = useState(false);
+      const [accountTab, setAccountTab] = useState('profile');
+      const [userProfile, setUserProfile] = useLocalStorage('twg_account', null);
+      const [authForm, setAuthForm] = useState({ name: '', phone: '', email: '', address: '' });
+      const [bookingStep, setBookingStep] = useState(1);
+      const [bookingMode, setBookingMode] = useState('in-salon');
+      const [pincode, setPincode] = useState('');
+      const [address, setAddress] = useState('');
+      const [selectedStylist, setSelectedStylist] = useState('any');
+      const todayStr = new Date().toISOString().split('T')[0];
+      const [selectedDate, setSelectedDate] = useState(todayStr);
+      const [selectedSlot, setSelectedSlot] = useState('11:45 AM');
+      const [customerName, setCustomerName] = useState('');
+      const [customerPhone, setCustomerPhone] = useState('');
+      const [customerEmail, setCustomerEmail] = useState('');
+      const [notes, setNotes] = useState('');
+      const [paymentMethod, setPaymentMethod] = useState('salon');
+      const [confirmedBooking, setConfirmedBooking] = useState(null);
+      const [formError, setFormError] = useState('');
+      const [rescheduleId, setRescheduleId] = useState(null);
+
+      // Gift card state
+      const [giftOccasion, setGiftOccasion] = useState('Birthday');
+      const [giftAmount, setGiftAmount] = useState(2500);
+      const [giftRecipient, setGiftRecipient] = useState('');
+      const [giftNote, setGiftNote] = useState('Wishing you a glowing, pampered day!');
+      const [savedGifts, setSavedGifts] = useLocalStorage('twg_gifts', []);
+
+      // Newsletter
+      const [newsletterEmail, setNewsletterEmail] = useState('');
+      const [newsletterMsg, setNewsletterMsg] = useState('');
+      const [newsletterLoading, setNewsletterLoading] = useState(false);
+
+      // Festive / Welcome Popup UI state
+      const [offerPopupOpen, setOfferPopupOpen] = useState(false);
+      const [offerPopupDismissed, setOfferPopupDismissed] = useLocalStorage('twg_offer_popup_dismissed', false);
+      const [popupEmail, setPopupEmail] = useState('');
+      const [popupMsg, setPopupMsg] = useState('');
+      const [popupLoading, setPopupLoading] = useState(false);
+      const [serviceDetailModal, setServiceDetailModal] = useState(null);
+
+      useEffect(() => {
+        if (offerPopupDismissed) return;
+        const timer = setTimeout(() => setOfferPopupOpen(true), 1200);
+        return () => clearTimeout(timer);
+      }, [offerPopupDismissed]);
+
+      // Toast
+      const [toast, setToast] = useState(null);
+      const notify = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 2600);
+      };
+
+      // Keyboard Escape handler
+      useEffect(() => {
+        const onKey = (e) => {
+          if (e.key === 'Escape') {
+            setBookingOpen(false);
+            setMyBookingsOpen(false);
+            setAccountOpen(false);
+            setOfferPopupOpen(false);
+            setServiceDetailModal(null);
+            setLightboxItem(null);
+            setMobileMenuOpen(false);
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, []);
+
+      const toggleCart = (service) => {
+        setCart((prev) => {
+          const exists = prev.find((i) => i.id === service.id);
+          if (exists) {
+            notify(`Removed ${service.name}`);
+            return prev.filter((i) => i.id !== service.id);
+          }
+          notify(`Added ${service.name}`);
+          return [...prev, { id: service.id, name: service.name, price: service.price, duration: service.duration, isPackage: !!service.isPackage }];
+        });
+      };
+
+      const addPackageToCart = (pkg) => {
+        setCart((prev) => {
+          const exists = prev.find((i) => i.id === pkg.id);
+          if (exists) {
+            notify(`${pkg.name} is already in your booking bag`);
+            return prev;
+          }
+          notify(`Added ${pkg.name} Package`);
+          return [...prev, { id: pkg.id, name: `${pkg.name} Package`, price: pkg.price, duration: 150, isPackage: true }];
+        });
+        setBookingStep(1);
+        setConfirmedBooking(null);
+        setBookingOpen(true);
+      };
+
+      const toggleFavorite = (id) => {
+        setFavorites((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+      };
+
+      const filteredServices = useMemo(() => {
+        let list = SERVICES.filter((s) => {
+          const matchCat = activeCategory === 'All Services' || s.category === activeCategory;
+          const q = search.trim().toLowerCase();
+          const matchQ = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+        if (sortBy === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+        if (sortBy === 'duration') list = [...list].sort((a, b) => a.duration - b.duration);
+        if (sortBy === 'popular') list = [...list].sort((a, b) => (b.bestseller ? 1 : 0) - (a.bestseller ? 1 : 0));
+        return list;
+      }, [activeCategory, search, sortBy]);
+
+      // Pricing breakdown
+      const individualCount = cart.filter((i) => !i.isPackage).length;
+      const subtotal = cart.reduce((sum, i) => sum + i.price, 0);
+      const comboRate = individualCount >= 5 ? 0.15 : individualCount >= 3 ? 0.10 : 0;
+      const comboDiscount = Math.round(
+        cart.filter((i) => !i.isPackage).reduce((s, i) => s + i.price, 0) * comboRate
+      );
+      const promoObj = appliedPromo ? SALON_CONFIG.promoCodes[appliedPromo] : null;
+      let promoDiscount = 0;
+      if (promoObj) {
+        if (promoObj.type === 'percent') promoDiscount = Math.round((subtotal - comboDiscount) * (promoObj.value / 100));
+        if (promoObj.type === 'flat' && subtotal >= (promoObj.minSubtotal || 0)) promoDiscount = promoObj.value;
+      }
+      const homeFee = bookingMode === 'at-home' && cart.length > 0 ? SALON_CONFIG.atHomeFee : 0;
+      const taxable = Math.max(0, subtotal - comboDiscount - promoDiscount + homeFee);
+      const gstAmount = includeGst ? Math.round(taxable * SALON_CONFIG.gstRate) : 0;
+      const grandTotal = taxable + gstAmount;
+
+      const handleApplyPromo = () => {
+        const code = promoInput.trim().toUpperCase();
+        const found = SALON_CONFIG.promoCodes[code];
+        if (!found) {
+          notify('Invalid code. Try GLAM15 or FIRST10');
+          return;
+        }
+        if (found.minSubtotal && subtotal < found.minSubtotal) {
+          notify(`Minimum subtotal of ${formatINR(found.minSubtotal)} required`);
+          return;
+        }
+        setAppliedPromo(code);
+        notify(`Promo ${code} applied!`);
+      };
+
+      const validateStep = (step) => {
+        setFormError('');
+        if (step === 1 && cart.length === 0) {
+          setFormError('Please add at least one service to continue.');
+          return false;
+        }
+        if (step === 2 && bookingMode === 'at-home') {
+          if (!/^\d{6}$/.test(pincode)) {
+            setFormError('Please enter a valid 6-digit Indian pincode.');
+            return false;
+          }
+          if (address.trim().length < 6) {
+            setFormError('Please enter your complete address for the at-home visit.');
+            return false;
+          }
+        }
+        if (step === 5) {
+          if (customerName.trim().length < 2) {
+            setFormError('Please enter your full name.');
+            return false;
+          }
+          if (!/^[6-9]\d{9}$/.test(customerPhone.replace(/\D/g, ''))) {
+            setFormError('Please enter a valid 10-digit Indian mobile number.');
+            return false;
+          }
+        }
+        return true;
+      };
+
+      const handleNextStep = () => {
+        if (validateStep(bookingStep)) setBookingStep((s) => Math.min(6, s + 1));
+      };
+
+      const handleConfirmBooking = async () => {
+        if (!validateStep(5)) { setBookingStep(5); return; }
+        const id = `TWG-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        const stylistObj = selectedStylist === 'any' ? { name: 'Any Available Expert' } : STYLISTS.find((s) => s.id === selectedStylist);
+        const branchObj = SALON_CONFIG.branches.find((b) => b.id === branch) || SALON_CONFIG.branches[0];
+        const servicesText = cart.map((i) => i.name).join(', ');
+        const newBooking = {
+          id,
+          createdAt: new Date().toISOString(),
+          status: 'Confirmed',
+          items: cart,
+          mode: bookingMode,
+          location: bookingMode === 'at-home' ? `${address}, ${pincode}` : `${branchObj.name} (${branchObj.area})`,
+          stylist: stylistObj.name,
+          date: selectedDate,
+          slot: selectedSlot,
+          customerName,
+          customerPhone: `+91 ${customerPhone}`,
+          notes,
+          paymentMethod,
+          total: grandTotal
+        };
+        setBookings((prev) => [newBooking, ...prev]);
+        setConfirmedBooking(newBooking);
+        setCart([]);
+        setAppliedPromo('');
+
+        const endpoint = SALON_CONFIG.newsletterWebhookUrl;
+        if (endpoint && !endpoint.includes('YOUR_GOOGLE_SCRIPT')) {
+          try {
+            const isGoogleScript = endpoint.includes('script.google.com');
+            await fetch(endpoint, {
+              method: 'POST',
+              mode: isGoogleScript ? 'no-cors' : 'cors',
+              headers: isGoogleScript
+                ? { 'Content-Type': 'text/plain;charset=utf-8' }
+                : { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({
+                type: 'booking',
+                bookingId: newBooking.id,
+                customerName: newBooking.customerName,
+                phone: newBooking.customerPhone,
+                email: customerEmail || '',
+                mode: newBooking.mode,
+                location: newBooking.location,
+                stylist: newBooking.stylist,
+                date: newBooking.date,
+                slot: newBooking.slot,
+                services: servicesText,
+                paymentMethod: newBooking.paymentMethod,
+                total: newBooking.total,
+                notes: newBooking.notes || '',
+                source: 'thewomensglam Booking Confirmation',
+                timestamp: new Date().toLocaleString('en-IN')
+              })
+            });
+          } catch (err) {}
+        }
+
+        notify('Appointment confirmed & synced!');
+      };
+
+      const getWhatsAppShareUrl = (b) => {
+        const text = `Hi ${SALON_CONFIG.brandName}! Booking Confirmed\nID: ${b.id}\nName: ${b.customerName}\nDate: ${b.date} at ${b.slot}\nLocation: ${b.location}\nStylist: ${b.stylist}\nServices: ${b.items.map(i => i.name).join(', ')}\nTotal: ${formatINR(b.total)}`;
+        return `https://wa.me/${SALON_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+      };
+
+      const handleCancelBooking = (id) => {
+        if (!window.confirm('Cancel this appointment?')) return;
+        setBookings((prev) => prev.map((b) => b.id === id ? { ...b, status: 'Cancelled' } : b));
+        notify('Booking cancelled');
+      };
+
+      const handleRescheduleSave = (id, date, slot) => {
+        setBookings((prev) => prev.map((b) => b.id === id ? { ...b, date, slot, status: 'Rescheduled' } : b));
+        setRescheduleId(null);
+        notify('Appointment rescheduled');
+      };
+
+      const handleSaveGift = () => {
+        if (!giftRecipient.trim()) { notify('Please enter recipient name'); return; }
+        setSavedGifts((prev) => [{ id: Date.now(), occasion: giftOccasion, amount: giftAmount, recipient: giftRecipient, note: giftNote }, ...prev]);
+        notify(`Saved ₹${giftAmount.toLocaleString('en-IN')} E-Gift Card for ${giftRecipient}`);
+      };
+
+      const handleAccountSave = async (e) => {
+        e.preventDefault();
+        if (authForm.name.trim().length < 2) {
+          notify('Please enter your full name');
+          return;
+        }
+        const digits = authForm.phone.replace(/\D/g, '');
+        if (!/^[6-9]\d{9}$/.test(digits)) {
+          notify('Please enter a valid 10-digit Indian mobile number');
+          return;
+        }
+        const isUpdate = !!userProfile;
+        const profile = {
+          name: authForm.name.trim(),
+          phone: digits,
+          email: authForm.email.trim(),
+          address: authForm.address.trim(),
+          memberSince: userProfile?.memberSince || new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }),
+          loyaltyPoints: userProfile?.loyaltyPoints ?? 250
+        };
+        setUserProfile(profile);
+        setCustomerName(profile.name);
+        setCustomerPhone(profile.phone);
+        if (profile.email) setCustomerEmail(profile.email);
+        if (profile.address) setAddress(profile.address);
+
+        const endpoint = SALON_CONFIG.newsletterWebhookUrl;
+        if (endpoint && !endpoint.includes('YOUR_GOOGLE_SCRIPT')) {
+          try {
+            const isGoogleScript = endpoint.includes('script.google.com');
+            await fetch(endpoint, {
+              method: 'POST',
+              mode: isGoogleScript ? 'no-cors' : 'cors',
+              headers: isGoogleScript
+                ? { 'Content-Type': 'text/plain;charset=utf-8' }
+                : { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({
+                type: 'account',
+                action: isUpdate ? 'update' : 'signup',
+                name: profile.name,
+                phone: '+91 ' + profile.phone,
+                email: profile.email || '',
+                address: profile.address || '',
+                source: 'thewomensglam My Account',
+                timestamp: new Date().toLocaleString('en-IN')
+              })
+            });
+          } catch (err) {}
+        }
+
+        notify(isUpdate ? 'Profile updated & synced!' : `Welcome, ${profile.name}!`);
+      };
+
+      const handleLogout = () => {
+        setUserProfile(null);
+        setAuthForm({ name: '', phone: '', email: '', address: '' });
+        notify('Signed out');
+      };
+
+      const handleOpenAccount = (tab = 'profile') => {
+        setAccountTab(tab);
+        if (userProfile) {
+          setAuthForm({
+            name: userProfile.name || '',
+            phone: userProfile.phone || '',
+            email: userProfile.email || '',
+            address: userProfile.address || ''
+          });
+        }
+        setAccountOpen(true);
+      };
+
+      const handleOfferPopupSubmit = async (e) => {
+        e.preventDefault();
+        const email = popupEmail.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setPopupMsg('Please enter a valid email address.');
+          return;
+        }
+
+        try {
+          const prev = JSON.parse(localStorage.getItem('twg_newsletter_emails') || '[]');
+          if (!prev.some(item => item.email === email)) {
+            prev.push({ email, date: new Date().toISOString(), source: 'popup' });
+            localStorage.setItem('twg_newsletter_emails', JSON.stringify(prev));
+          }
+        } catch {}
+
+        const endpoint = SALON_CONFIG.newsletterWebhookUrl;
+        if (!endpoint || endpoint.includes('YOUR_GOOGLE_SCRIPT')) {
+          setAppliedPromo('GLAM15');
+          setPopupMsg('Unlocked GLAM15! Saved locally.');
+          setPopupEmail('');
+          return;
+        }
+
+        setPopupLoading(true);
+        setPopupMsg('Unlocking your festive pass...');
+        try {
+          const isGoogleScript = endpoint.includes('script.google.com');
+          await fetch(endpoint, {
+            method: 'POST',
+            mode: isGoogleScript ? 'no-cors' : 'cors',
+            headers: isGoogleScript
+              ? { 'Content-Type': 'text/plain;charset=utf-8' }
+              : { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              email,
+              source: 'thewomensglam Festive Popup',
+              timestamp: new Date().toLocaleString('en-IN')
+            })
+          });
+          setAppliedPromo('GLAM15');
+          setPopupMsg('GLAM15 applied! Check your email for festive offers.');
+          setPopupEmail('');
+          notify('GLAM15 promo applied to your bag!');
+        } catch (err) {
+          setPopupMsg('Saved locally. Please try again in a moment.');
+        } finally {
+          setPopupLoading(false);
+        }
+      };
+
+      const handleNewsletter = async (e) => {
+        e.preventDefault();
+        const email = newsletterEmail.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          setNewsletterMsg('Please enter a valid email address.');
+          return;
+        }
+
+        // Save locally as backup
+        try {
+          const prev = JSON.parse(localStorage.getItem('twg_newsletter_emails') || '[]');
+          if (!prev.some(item => item.email === email)) {
+            prev.push({ email, date: new Date().toISOString() });
+            localStorage.setItem('twg_newsletter_emails', JSON.stringify(prev));
+          }
+        } catch {}
+
+        const endpoint = SALON_CONFIG.newsletterWebhookUrl;
+        if (!endpoint || endpoint.includes('YOUR_GOOGLE_SCRIPT')) {
+          setNewsletterMsg('Subscribed! (Add your Google Sheet / Formspree URL in SALON_CONFIG to sync online.)');
+          setNewsletterEmail('');
+          return;
+        }
+
+        setNewsletterLoading(true);
+        setNewsletterMsg('Subscribing...');
+        try {
+          const isGoogleScript = endpoint.includes('script.google.com');
+          await fetch(endpoint, {
+            method: 'POST',
+            mode: isGoogleScript ? 'no-cors' : 'cors',
+            headers: isGoogleScript
+              ? { 'Content-Type': 'text/plain;charset=utf-8' }
+              : { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              email,
+              source: 'thewomensglam Festive Offers',
+              timestamp: new Date().toLocaleString('en-IN')
+            })
+          });
+          setNewsletterMsg('Thank you! You are subscribed to festive offers.');
+          setNewsletterEmail('');
+        } catch (err) {
+          setNewsletterMsg('Saved locally. Please try again in a moment.');
+        } finally {
+          setNewsletterLoading(false);
+        }
+      };
+
+      const filteredGallery = galleryFilter === 'All' ? GALLERY_ITEMS : GALLERY_ITEMS.filter((g) => g.category === galleryFilter);
+
+      return (
+        <div className="min-h-screen flex flex-col pb-16 md:pb-0">
+          {/* Promo Bar */}
+          {showPromo && (
+            <div className="bg-plum text-ivory text-xs sm:text-sm py-2 px-4 flex items-center justify-center relative">
+              <p className="text-center pr-6">
+                <span className="text-gold font-semibold">Wedding Season Offer:</span> Flat 15% off Bridal &amp; Pre-Bridal Packages with code{' '}
+                <button onClick={() => { setPromoInput('GLAM15'); notify('Copied code GLAM15'); }} className="underline font-semibold text-gold hover:text-ivory">GLAM15</button>
+              </p>
+              <button onClick={() => setShowPromo(false)} aria-label="Dismiss promo bar" className="absolute right-3 text-ivory/70 hover:text-ivory">
+                <Icons.X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Sticky Navbar */}
+          <header className="sticky top-0 z-40 bg-ivory/95 backdrop-blur border-b border-hairline">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+              <a href="#" className="flex items-center gap-2 shrink-0">
+                <span className="w-7 h-7 rounded-full border border-gold bg-blush flex items-center justify-center font-serif text-sm text-plum">g</span>
+                <span className="font-serif text-xl sm:text-2xl tracking-tight lowercase text-plum">thewomens<span className="text-gold">glam</span></span>
+              </a>
+
+              <nav className="hidden lg:flex items-center gap-6 text-sm text-plum/80">
+                <a href="#services" className="hover:text-rosewood transition">Services</a>
+                <a href="#packages" className="hover:text-rosewood transition">Bridal</a>
+                <a href="#packages" className="hover:text-rosewood transition">Packages</a>
+                <a href="#stylists" className="hover:text-rosewood transition">Stylists</a>
+                <a href="#gallery" className="hover:text-rosewood transition">Gallery</a>
+                <a href="#reviews" className="hover:text-rosewood transition">Reviews</a>
+              </nav>
+
+              <div className="hidden md:flex items-center gap-2.5">
+                <select
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  aria-label="Select branch"
+                  className="text-xs bg-blush/60 border border-hairline rounded-full px-3 py-1.5 text-plum focus:outline-none focus:border-gold"
+                >
+                  {SALON_CONFIG.branches.map((b) => (
+                    <option key={b.id} value={b.id}>{b.name} · {b.area}</option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => setMyBookingsOpen(true)}
+                  className="text-xs font-medium px-3 py-1.5 rounded-full border border-hairline hover:border-gold transition"
+                >
+                  My Bookings {bookings.length > 0 ? `(${bookings.length})` : ''}
+                </button>
+                <button
+                  onClick={() => handleOpenAccount('profile')}
+                  className="text-xs font-medium px-3 py-1.5 rounded-full border border-hairline hover:border-gold transition flex items-center gap-1.5"
+                >
+                  <Icons.User className="w-3.5 h-3.5 text-rosewood" />
+                  {userProfile ? userProfile.name.split(' ')[0] : 'Account'}
+                </button>
+                <button
+                  onClick={() => { setConfirmedBooking(null); setBookingStep(1); setBookingOpen(true); }}
+                  className="text-xs font-semibold px-4 py-2 rounded-full bg-plum text-ivory hover:bg-rosewood transition flex items-center gap-1.5"
+                >
+                  Book Now
+                  {cart.length > 0 && <span className="bg-gold text-plum text-[10px] font-bold px-1.5 py-0.5 rounded-full">{cart.length}</span>}
+                </button>
+              </div>
+
+              <button
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open menu"
+                className="md:hidden p-2 rounded-lg border border-hairline text-plum"
+              >
+                <Icons.Menu className="w-5 h-5" />
+              </button>
+            </div>
+          </header>
+
+          {/* Mobile Drawer */}
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 z-50 bg-plum/40 backdrop-blur-sm md:hidden" onClick={() => setMobileMenuOpen(false)}>
+              <div className="w-72 bg-ivory h-full p-6 shadow-xl flex flex-col gap-5" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between border-b border-hairline pb-4">
+                  <span className="font-serif text-xl lowercase">thewomens<span className="text-gold">glam</span></span>
+                  <button onClick={() => setMobileMenuOpen(false)}><Icons.X className="w-5 h-5" /></button>
+                </div>
+                <div className="flex flex-col gap-3 text-sm font-medium">
+                  {['Services', 'Packages', 'Stylists', 'Gallery', 'Reviews', 'Gift Cards'].map((lbl) => (
+                    <a key={lbl} href={`#${lbl.toLowerCase().replace(' ', '-')}`} onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-rosewood">{lbl}</a>
+                  ))}
+                </div>
+                <div className="mt-auto flex flex-col gap-2">
+                  <button onClick={() => { setMobileMenuOpen(false); handleOpenAccount('profile'); }} className="w-full py-2.5 rounded-full border border-hairline text-sm font-medium flex items-center justify-center gap-1.5"><Icons.User className="w-4 h-4 text-rosewood" /> {userProfile ? userProfile.name.split(' ')[0] : 'My Account'}</button>
+                  <button onClick={() => { setMobileMenuOpen(false); setMyBookingsOpen(true); }} className="w-full py-2.5 rounded-full border border-hairline text-sm font-medium">My Bookings ({bookings.length})</button>
+                  <button onClick={() => { setMobileMenuOpen(false); setBookingOpen(true); }} className="w-full py-2.5 rounded-full bg-plum text-ivory text-sm font-semibold">Book Now ({cart.length})</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Hero Section */}
+          <section className="relative overflow-hidden border-b border-hairline">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-rosewood bg-blush px-3.5 py-1.5 rounded-full border border-hairline">
+                  <Icons.Sparkles className="w-3.5 h-3.5 text-gold" />
+                  Est. 2006 · Modern Indian Women’s Salon · Jhansi
+                </div>
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.1] text-plum">
+                  {SALON_CONFIG.tagline.split(',')[0]},<br />
+                  <span className="italic text-rosewood">Effortlessly Crafted</span>
+                </h1>
+                <p className="text-base sm:text-lg text-plum/75 max-w-xl leading-relaxed">
+                  From luminous HydraFacials and hand-painted balayage to royal Indian bridal glamour—experience calm, hygienic luxury tailored for you.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <button
+                    onClick={() => { setConfirmedBooking(null); setBookingStep(1); setBookingOpen(true); }}
+                    className="px-7 py-3.5 rounded-full bg-plum text-ivory text-sm font-semibold hover:bg-rosewood transition shadow-sm"
+                  >
+                    Book Appointment
+                  </button>
+                  <a href="#services" className="px-7 py-3.5 rounded-full border border-plum/25 text-plum text-sm font-semibold hover:border-gold hover:bg-blush/50 transition">
+                    Explore Services
+                  </a>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-hairline">
+                  {[
+                    { k: 'Est. 2006', v: '20+ Yrs Heritage' },
+                    { k: 'Meenakshi', v: 'Founder & Beauty Specialist' },
+                    { k: 'Single-Use', v: 'Hygiene Kits' },
+                    { k: '4.9 / 5', v: 'Verified Rating' }
+                  ].map((t) => (
+                    <div key={t.k}>
+                      <div className="font-serif text-lg text-plum">{t.k}</div>
+                      <div className="text-xs text-plum/65">{t.v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="relative rounded-3xl overflow-hidden border border-hairline bg-gradient-to-br from-[#F7D6DC] via-[#E07A94] to-[#B23C59]/40 p-6 sm:p-8 min-h-[400px] flex flex-col justify-between shadow-sm">
+                  {!heroImgErr && (
+                    <img
+                      src={SALON_CONFIG.heroImage}
+                      alt="thewomensglam salon beauty editorial"
+                      onError={() => setHeroImgErr(true)}
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-plum/65 via-plum/15 to-plum/10" />
+                  <div className="relative z-10 flex items-center justify-between">
+                    <span className="text-xs uppercase tracking-widest text-plum bg-ivory/90 px-3 py-1 rounded-full backdrop-blur">Bridal &amp; Spa</span>
+                    <span className="font-serif italic text-2xl text-ivory drop-shadow">twg</span>
+                  </div>
+                  <div className="relative z-10 space-y-3 bg-ivory/90 backdrop-blur-md p-5 rounded-2xl border border-hairline shadow-lg">
+                    <p className="font-serif text-lg text-plum">Quick Service Finder</p>
+                    <div className="relative">
+                      <Icons.Search className="w-4 h-4 text-plum/50 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        placeholder="Search HydraFacial, Bridal, Rica Wax..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2.5 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="date"
+                        min={todayStr}
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                        className="flex-1 text-xs px-3 py-2 bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                      />
+                      <a href="#services" className="px-4 py-2 bg-plum text-ivory text-xs font-semibold rounded-xl hover:bg-rosewood transition flex items-center">
+                        Go
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Services Section */}
+          <section id="services" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-rosewood mb-1">Curated Menu</p>
+                <h2 className="font-serif text-3xl sm:text-4xl text-plum">Salon Services</h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative">
+                  <Icons.Search className="w-4 h-4 text-plum/40 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Filter services..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-9 pr-3 py-2 text-sm bg-ivory border border-hairline rounded-full focus:outline-none focus:border-gold w-48 sm:w-56"
+                  />
+                </div>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="text-sm bg-ivory border border-hairline rounded-full px-3.5 py-2 focus:outline-none focus:border-gold"
+                >
+                  <option value="popular">Sort: Popular</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="duration">Duration: Shortest</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Category Tabs */}
+            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`shrink-0 text-xs sm:text-sm px-4 py-2 rounded-full border transition ${
+                    activeCategory === cat ? 'bg-plum text-ivory border-plum' : 'bg-ivory border-hairline text-plum/80 hover:border-gold'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Service Grid */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredServices.map((s) => {
+                const inCart = cart.some((i) => i.id === s.id);
+                const isFav = favorites.includes(s.id);
+                return (
+                  <div key={s.id} className="bg-ivory border border-hairline rounded-2xl overflow-hidden flex flex-col justify-between hover:border-gold/80 transition group">
+                    <div className="relative overflow-hidden">
+                      <ServiceImage category={s.category} />
+                      <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[10px] uppercase tracking-wider text-plum bg-ivory/90 backdrop-blur px-2.5 py-0.5 rounded-full font-medium">{s.category}</span>
+                        {s.bestseller && <span className="text-[10px] font-semibold text-gold bg-plum/90 px-2.5 py-0.5 rounded-full">Bestseller</span>}
+                      </div>
+                      <button
+                        onClick={() => toggleFavorite(s.id)}
+                        aria-label="Toggle favorite"
+                        className="absolute top-3 right-3 w-7 h-7 rounded-full bg-ivory/90 backdrop-blur flex items-center justify-center text-plum/60 hover:text-rosewood transition"
+                      >
+                        <Icons.Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rosewood text-rosewood' : ''}`} />
+                      </button>
+                    </div>
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <h3 className="font-serif text-lg text-plum">{s.name}</h3>
+                          <button
+                            onClick={() => setServiceDetailModal(s)}
+                            className="text-[11px] font-medium text-rosewood underline hover:text-plum shrink-0 mt-1"
+                          >
+                            Details
+                          </button>
+                        </div>
+                        <p className="text-xs text-plum/70 leading-relaxed mb-4">{s.desc}</p>
+                      </div>
+                      <div className="flex items-center justify-between pt-3 border-t border-hairline/70">
+                        <div>
+                          <div className="font-semibold text-base text-plum">{formatINR(s.price)}</div>
+                          <div className="text-[11px] text-plum/55 flex items-center gap-1"><Icons.Clock className="w-3 h-3" /> {s.duration} min</div>
+                        </div>
+                        <button
+                          onClick={() => toggleCart(s)}
+                          className={`text-xs font-semibold px-4 py-2 rounded-full transition flex items-center gap-1 ${
+                            inCart ? 'bg-blush text-plum border border-gold' : 'bg-plum text-ivory hover:bg-rosewood'
+                          }`}
+                        >
+                          {inCart ? <><Icons.Check className="w-3.5 h-3.5 text-gold" /> Added</> : <><Icons.Plus className="w-3.5 h-3.5" /> Add</>}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Live Combo Bar */}
+            {individualCount > 0 && (
+              <div className="mt-8 bg-blush border border-gold/50 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-rosewood font-semibold">Build Your Own Combo</div>
+                  <p className="text-sm text-plum">
+                    {individualCount >= 5
+                      ? 'Awesome! 15% automatic combo discount unlocked.'
+                      : individualCount >= 3
+                      ? `10% combo discount unlocked! Add ${5 - individualCount} more for 15% off.`
+                      : `Add ${3 - individualCount} more service(s) to unlock an automatic 10% combo discount.`}
+                  </p>
+                </div>
+                <button
+                  onClick={() => { setConfirmedBooking(null); setBookingStep(1); setBookingOpen(true); }}
+                  className="shrink-0 px-5 py-2.5 rounded-full bg-plum text-ivory text-xs font-semibold hover:bg-rosewood transition"
+                >
+                  Review Bag ({cart.length}) · {formatINR(grandTotal)}
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Packages Section */}
+          <section id="packages" className="bg-blush/55 border-y border-hairline py-16">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+              <div className="text-center max-w-2xl mx-auto mb-12">
+                <p className="text-xs uppercase tracking-[0.2em] text-rosewood mb-1">Bridal &amp; Festive</p>
+                <h2 className="font-serif text-3xl sm:text-4xl text-plum mb-3">Pre-Bridal &amp; Glow Packages</h2>
+                <p className="text-sm text-plum/70">Curated multi-ritual bundles designed for effortless bridal prep and festive celebrations.</p>
+              </div>
+              <div className="grid md:grid-cols-3 gap-6">
+                {PACKAGES.map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    className={`rounded-3xl p-7 border flex flex-col justify-between transition ${
+                      pkg.featured ? 'bg-plum text-ivory border-gold shadow-lg' : 'bg-ivory text-plum border-hairline'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-4">
+                        <span className={`text-[10px] uppercase tracking-widest px-3 py-1 rounded-full font-semibold ${
+                          pkg.featured ? 'bg-gold text-plum' : 'bg-blush text-rosewood'
+                        }`}>{pkg.badge}</span>
+                        <span className="text-xs opacity-75">{pkg.sessions}</span>
+                      </div>
+                      <h3 className="font-serif text-2xl mb-2">{pkg.name}</h3>
+                      <div className="flex items-baseline gap-2 mb-5">
+                        <span className="text-3xl font-semibold">{formatINR(pkg.price)}</span>
+                        <span className="text-sm line-through opacity-50">{formatINR(pkg.originalPrice)}</span>
+                        <span className={`text-[11px] font-semibold ${pkg.featured ? 'text-gold' : 'text-rosewood'}`}>
+                          Save {formatINR(pkg.originalPrice - pkg.price)}
+                        </span>
+                      </div>
+                      <ul className="space-y-2.5 text-sm mb-8 opacity-90">
+                        {pkg.services.map((srv) => (
+                          <li key={srv} className="flex items-start gap-2">
+                            <Icons.Check className="w-4 h-4 text-gold shrink-0 mt-0.5" />
+                            <span>{srv}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <button
+                      onClick={() => addPackageToCart(pkg)}
+                      className={`w-full py-3 rounded-full text-sm font-semibold transition ${
+                        pkg.featured ? 'bg-gold text-plum hover:bg-ivory' : 'bg-plum text-ivory hover:bg-rosewood'
+                      }`}
+                    >
+                      Book Package
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Before & After Gallery */}
+          <section id="gallery" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-rosewood mb-1">Transformations</p>
+                <h2 className="font-serif text-3xl sm:text-4xl text-plum">Before &amp; After Lookbook</h2>
+              </div>
+              <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                {['All', 'Bridal', 'Hair Color', 'Skin Glow', 'Nail Art'].map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setGalleryFilter(f)}
+                    className={`shrink-0 text-xs px-3.5 py-1.5 rounded-full border transition ${
+                      galleryFilter === f ? 'bg-plum text-ivory border-plum' : 'bg-ivory border-hairline text-plum/80'
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {filteredGallery.map((item) => (
+                <div key={item.id} className="space-y-2.5">
+                  <BeforeAfterSlider item={item} />
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-rosewood">{item.category}</div>
+                      <h3 className="font-serif text-base text-plum">{item.title}</h3>
+                    </div>
+                    <button
+                      onClick={() => setLightboxItem(item)}
+                      className="text-xs font-semibold text-plum underline hover:text-rosewood shrink-0"
+                    >
+                      View
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Founder & Heritage Section */}
+          <section id="about" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full">
+            <div className="bg-blush/60 border border-hairline rounded-3xl p-6 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-4">
+                <div className="relative rounded-2xl overflow-hidden border border-hairline aspect-[4/5] bg-gradient-to-br from-[#E07A94] to-[#6D1D32]">
+                  <img
+                    src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=700&q=80"
+                    alt="Meenakshi — Founder & Beauty Specialist"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute bottom-3 left-3 right-3 bg-ivory/90 backdrop-blur px-3.5 py-2 rounded-xl border border-hairline">
+                    <div className="font-serif text-base text-plum">{SALON_CONFIG.ownerName}</div>
+                    <div className="text-[11px] text-rosewood font-medium">Beauty Specialist · 20+ Years</div>
+                  </div>
+                </div>
+              </div>
+              <div className="lg:col-span-8 space-y-4">
+                <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-rosewood bg-ivory px-3.5 py-1.5 rounded-full border border-hairline">
+                  Established {SALON_CONFIG.establishedYear} · Jhansi Legacy
+                </div>
+                <h2 className="font-serif text-3xl sm:text-4xl text-plum">
+                  Founded by <span className="italic text-rosewood">{SALON_CONFIG.ownerName}</span>
+                </h2>
+                <p className="text-sm sm:text-base text-plum/80 leading-relaxed">
+                  Since <strong>{SALON_CONFIG.establishedYear}</strong>, <strong>{SALON_CONFIG.brandName}</strong> has been led by <strong>{SALON_CONFIG.ownerName}</strong>, a dedicated <strong>Beauty Specialist with 20+ years of experience</strong> in bridal artistry, skin rituals, and hair care. Every appointment blends time-tested Indian craftsmanship with modern hygiene standards.
+                </p>
+                <div className="grid sm:grid-cols-3 gap-4 pt-2">
+                  <div className="bg-ivory border border-hairline rounded-2xl p-4">
+                    <div className="font-serif text-2xl text-plum">{SALON_CONFIG.establishedYear}</div>
+                    <div className="text-xs text-plum/65">Established Year</div>
+                  </div>
+                  <div className="bg-ivory border border-hairline rounded-2xl p-4">
+                    <div className="font-serif text-2xl text-plum">20+ Years</div>
+                    <div className="text-xs text-plum/65">Beauty Specialist Expertise</div>
+                  </div>
+                  <div className="bg-ivory border border-hairline rounded-2xl p-4">
+                    <div className="font-serif text-2xl text-plum">{SALON_CONFIG.ownerName}</div>
+                    <div className="text-xs text-plum/65">Owner &amp; Lead Artist</div>
+                  </div>
+                </div>
+                <a
+                  href={SALON_CONFIG.branches[0].mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-2.5 bg-ivory hover:bg-plum hover:text-ivory text-plum border border-hairline rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium transition group"
+                >
+                  <Icons.MapPin className="w-4 h-4 text-rosewood group-hover:text-gold shrink-0" />
+                  <span className="truncate">{SALON_CONFIG.branches[0].area}, Jhansi · Tap for Google Maps</span>
+                  <span className="text-gold font-semibold ml-auto shrink-0">Directions →</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* Meet Our Experts */}
+          <section id="stylists" className="bg-blush/40 border-y border-hairline py-16">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+              <div className="mb-10">
+                <p className="text-xs uppercase tracking-[0.2em] text-rosewood mb-1">Our Artists</p>
+                <h2 className="font-serif text-3xl sm:text-4xl text-plum">Meet Our Experts</h2>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {STYLISTS.map((st) => (
+                  <div key={st.id} className="bg-ivory border border-hairline rounded-2xl p-5 flex items-start gap-4 hover:border-gold/70 transition">
+                    <SafeAvatar src={st.img} name={st.name} grad={st.grad} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-serif text-lg text-plum truncate">{st.name}</h3>
+                        <span className="text-xs font-semibold text-plum flex items-center gap-0.5"><Icons.Star className="w-3 h-3 fill-gold text-gold" /> {st.rating}</span>
+                      </div>
+                      <div className="text-xs text-rosewood font-medium">{st.role} · {st.exp}</div>
+                      <p className="text-xs text-plum/65 mt-1 mb-3">{st.skills}</p>
+                      <button
+                        onClick={() => {
+                          setSelectedStylist(st.id);
+                          setConfirmedBooking(null);
+                          setBookingStep(1);
+                          setBookingOpen(true);
+                        }}
+                        className="text-xs font-semibold text-plum border border-hairline px-3 py-1.5 rounded-full hover:border-gold hover:bg-blush transition"
+                      >
+                        Book with {st.name.split(' ')[0]}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Memberships & E-Gift Cards */}
+          <section id="gift-cards" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full grid lg:grid-cols-2 gap-8">
+            <div className="bg-ivory border border-hairline rounded-3xl p-7 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="text-xs uppercase tracking-[0.2em] text-rosewood">Glam Club</span>
+                  <div className="flex bg-blush p-1 rounded-full text-xs">
+                    <button onClick={() => setMembershipAnnual(false)} className={`px-3 py-1 rounded-full ${!membershipAnnual ? 'bg-plum text-ivory' : ''}`}>Monthly</button>
+                    <button onClick={() => setMembershipAnnual(true)} className={`px-3 py-1 rounded-full ${membershipAnnual ? 'bg-plum text-ivory' : ''}`}>Annual (Save 20%)</button>
+                  </div>
+                </div>
+                <h2 className="font-serif text-3xl text-plum mb-2">Salon Membership</h2>
+                <div className="flex items-baseline gap-1 mb-5">
+                  <span className="text-3xl font-semibold text-plum">{membershipAnnual ? '₹7,999' : '₹849'}</span>
+                  <span className="text-sm text-plum/60">{membershipAnnual ? '/ year' : '/ month'}</span>
+                </div>
+                <ul className="space-y-2.5 text-sm text-plum/80 mb-6">
+                  <li className="flex gap-2"><Icons.Check className="w-4 h-4 text-gold shrink-0 mt-0.5" /> 15% off all Hair &amp; Skin services every visit</li>
+                  <li className="flex gap-2"><Icons.Check className="w-4 h-4 text-gold shrink-0 mt-0.5" /> Complimentary Eyebrow Threading every month</li>
+                  <li className="flex gap-2"><Icons.Check className="w-4 h-4 text-gold shrink-0 mt-0.5" /> Priority weekend bridal &amp; festive slots</li>
+                  <li className="flex gap-2"><Icons.Check className="w-4 h-4 text-gold shrink-0 mt-0.5" /> Zero convenience fee on At-Home visits</li>
+                </ul>
+              </div>
+              <button onClick={() => notify('Membership inquiry saved (demo)')} className="w-full py-3 rounded-full bg-plum text-ivory text-sm font-semibold hover:bg-rosewood transition">
+                Join Glam Club
+              </button>
+            </div>
+
+            <div className="bg-blush/60 border border-hairline rounded-3xl p-7 space-y-5">
+              <div>
+                <span className="text-xs uppercase tracking-[0.2em] text-rosewood">Gift Luxury</span>
+                <h2 className="font-serif text-3xl text-plum">Interactive E-Gift Card</h2>
+              </div>
+              <div className="rounded-2xl bg-gradient-to-br from-[#4B0F1E] via-[#6D1D32] to-[#8E2B44] text-ivory p-5 shadow-md space-y-4">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <div className="font-serif text-lg lowercase">thewomens<span className="text-gold">glam</span></div>
+                    <div className="text-[10px] uppercase tracking-widest text-gold">{giftOccasion} Gift Card</div>
+                  </div>
+                  <div className="text-xl font-semibold text-gold">{formatINR(giftAmount)}</div>
+                </div>
+                <div>
+                  <div className="text-xs opacity-70">For: <span className="opacity-100 font-medium">{giftRecipient || 'Your Loved One'}</span></div>
+                  <div className="text-xs italic opacity-85 mt-1">“{giftNote}”</div>
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <select value={giftOccasion} onChange={(e) => setGiftOccasion(e.target.value)} className="px-3 py-2 bg-ivory border border-hairline rounded-xl">
+                  {['Birthday', 'Wedding', 'Karwa Chauth', 'Diwali', 'Just Because'].map(o => <option key={o}>{o}</option>)}
+                </select>
+                <div className="flex gap-1.5">
+                  {[1000, 2500, 5000].map(a => (
+                    <button key={a} onClick={() => setGiftAmount(a)} className={`flex-1 py-2 text-xs font-semibold rounded-xl border ${giftAmount === a ? 'bg-plum text-ivory border-plum' : 'bg-ivory border-hairline'}`}>{formatINR(a)}</button>
+                  ))}
+                </div>
+                <input type="text" placeholder="Recipient name" value={giftRecipient} onChange={(e) => setGiftRecipient(e.target.value)} className="px-3 py-2 bg-ivory border border-hairline rounded-xl" />
+                <input type="text" placeholder="Personal note" value={giftNote} onChange={(e) => setGiftNote(e.target.value)} className="px-3 py-2 bg-ivory border border-hairline rounded-xl" />
+              </div>
+              <button onClick={handleSaveGift} className="w-full py-2.5 rounded-full bg-gold text-plum text-sm font-semibold hover:bg-plum hover:text-ivory transition">
+                Preview &amp; Save Gift Card {savedGifts.length > 0 ? `(${savedGifts.length} saved)` : ''}
+              </button>
+            </div>
+          </section>
+
+          {/* Reviews */}
+          <section id="reviews" className="bg-blush/35 border-t border-hairline py-16">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+              <div className="mb-8">
+                <p className="text-xs uppercase tracking-[0.2em] text-rosewood mb-1">Testimonials</p>
+                <h2 className="font-serif text-3xl sm:text-4xl text-plum">Loved by Our Clients</h2>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {REVIEWS.map((r) => (
+                  <div key={r.id} className="bg-ivory border border-hairline rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-0.5 text-gold mb-2">
+                        {Array.from({ length: 5 }).map((_, i) => <Icons.Star key={i} className="w-3.5 h-3.5 fill-gold" />)}
+                      </div>
+                      <p className="text-xs text-plum/80 leading-relaxed mb-4">“{r.text}”</p>
+                    </div>
+                    <div className="pt-3 border-t border-hairline/70">
+                      <div className="font-semibold text-sm text-plum">{r.name}</div>
+                      <div className="text-[11px] text-rosewood">{r.service}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* FAQ Accordion */}
+          <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 w-full">
+            <div className="text-center mb-8">
+              <p className="text-xs uppercase tracking-[0.2em] text-rosewood mb-1">Good to Know</p>
+              <h2 className="font-serif text-3xl text-plum">Frequently Asked Questions</h2>
+            </div>
+            <div className="space-y-3">
+              {FAQS.map((f, idx) => (
+                <div key={f.q} className="bg-ivory border border-hairline rounded-2xl overflow-hidden">
+                  <button
+                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-medium text-sm text-plum"
+                  >
+                    <span>{f.q}</span>
+                    <Icons.ChevronDown className={`w-4 h-4 shrink-0 transition ${openFaq === idx ? 'rotate-180' : ''}`} />
+                  </button>
+                  {openFaq === idx && (
+                    <div className="px-5 pb-4 text-xs text-plum/75 leading-relaxed">{f.a}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer className="bg-plum text-ivory border-t border-hairline/20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-8 text-sm">
+              <div className="space-y-3">
+                <div className="font-serif text-2xl lowercase">thewomens<span className="text-gold">glam</span></div>
+                <p className="text-xs text-ivory/70 leading-relaxed">Founded by {SALON_CONFIG.ownerName} ({SALON_CONFIG.ownerTitle}). Modern Indian women’s beauty, bridal, and spa sanctuary crafted for calm, hygienic luxury.</p>
+                <div className="text-xs text-gold">{SALON_CONFIG.instagram}</div>
+              </div>
+              {SALON_CONFIG.branches.map((b) => (
+                <div key={b.id} className="space-y-2 text-xs text-ivory/80">
+                  <div className="font-serif text-base text-ivory">{b.name} · {b.area}</div>
+                  <div>{b.address}</div>
+                  <div className="text-ivory/60">{b.hours}</div>
+                  <a
+                    href={b.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gold text-plum font-semibold hover:bg-ivory transition"
+                  >
+                    <Icons.MapPin className="w-3.5 h-3.5" /> Open in Google Maps
+                  </a>
+                </div>
+              ))}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="font-serif text-base text-ivory">Festive Offers</div>
+                  <button
+                    type="button"
+                    onClick={() => { setPopupMsg(''); setOfferPopupOpen(true); }}
+                    className="text-[11px] text-gold underline hover:text-ivory"
+                  >
+                    Open Offer Card
+                  </button>
+                </div>
+                <form onSubmit={handleNewsletter} className="flex gap-2">
+                  <input
+                    type="email"
+                    placeholder="Your email"
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                    className="flex-1 px-3 py-2 rounded-full bg-ivory/10 border border-ivory/20 text-xs text-ivory placeholder:text-ivory/50 focus:outline-none focus:border-gold"
+                  />
+                  <button type="submit" disabled={newsletterLoading} className="px-4 py-2 rounded-full bg-gold text-plum text-xs font-semibold disabled:opacity-60">{newsletterLoading ? '...' : 'Join'}</button>
+                </form>
+                {newsletterMsg && <p className="text-[11px] text-gold">{newsletterMsg}</p>}
+              </div>
+            </div>
+            <div className="border-t border-ivory/10 py-4 text-center text-[11px] text-ivory/50">
+              Est. {SALON_CONFIG.establishedYear} · © 2026 {SALON_CONFIG.brandName}. Owner: {SALON_CONFIG.ownerName} · Jhansi Studio.
+            </div>
+          </footer>
+
+          {/* Floating WhatsApp Button (Desktop) */}
+          <a
+            href={`https://wa.me/${SALON_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hi thewomensglam! I would like to book an appointment.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden md:flex fixed bottom-6 right-6 z-30 items-center gap-2 bg-[#25D366] text-white px-4 py-3 rounded-full shadow-lg hover:scale-105 transition text-xs font-semibold"
+          >
+            <Icons.MessageCircle className="w-4 h-4" /> WhatsApp Us
+          </a>
+
+          {/* Mobile Sticky Action Bar */}
+          <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ivory/95 backdrop-blur border-t border-hairline px-3 py-2 grid grid-cols-3 gap-2">
+            <a href={`tel:${SALON_CONFIG.phoneDisplay.replace(/\s/g, '')}`} className="flex items-center justify-center gap-1 py-2 rounded-full border border-hairline text-xs font-semibold text-plum">
+              <Icons.Phone className="w-3.5 h-3.5" /> Call
+            </a>
+            <a href={`https://wa.me/${SALON_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-1 py-2 rounded-full bg-[#25D366] text-white text-xs font-semibold">
+              <Icons.MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+            </a>
+            <button onClick={() => { setConfirmedBooking(null); setBookingStep(1); setBookingOpen(true); }} className="flex items-center justify-center gap-1 py-2 rounded-full bg-plum text-ivory text-xs font-semibold">
+              Book ({cart.length})
+            </button>
+          </div>
+
+          {/* 6-Step Booking Slide-Over Drawer */}
+          {bookingOpen && (
+            <div className="fixed inset-0 z-50 bg-plum/50 backdrop-blur-sm flex justify-end" onClick={() => setBookingOpen(false)}>
+              <div className="w-full max-w-lg bg-ivory h-full shadow-2xl flex flex-col animate-fadeIn" onClick={(e) => e.stopPropagation()}>
+                <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+                  <div>
+                    <h2 className="font-serif text-xl text-plum">{confirmedBooking ? 'Booking Confirmed' : `Book Appointment · Step ${bookingStep}/6`}</h2>
+                    {!confirmedBooking && (
+                      <div className="flex gap-1 mt-1.5">
+                        {[1,2,3,4,5,6].map(s => (
+                          <div key={s} className={`h-1 w-8 rounded-full ${s <= bookingStep ? 'bg-gold' : 'bg-hairline'}`} />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <button onClick={() => setBookingOpen(false)} aria-label="Close booking drawer" className="p-1.5 rounded-full hover:bg-blush"><Icons.X className="w-5 h-5" /></button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-6 space-y-5">
+                  {formError && <div className="text-xs text-rosewood bg-blush border border-rosewood/30 px-3 py-2 rounded-xl">{formError}</div>}
+
+                  {confirmedBooking ? (
+                    <div className="space-y-4">
+                      <div className="bg-blush/70 border border-gold/50 rounded-2xl p-5 text-center space-y-2">
+                        <div className="w-10 h-10 rounded-full bg-plum text-gold mx-auto flex items-center justify-center"><Icons.Check className="w-5 h-5" /></div>
+                        <div className="text-xs uppercase tracking-widest text-rosewood">Unique Booking ID</div>
+                        <div className="font-serif text-2xl text-plum">{confirmedBooking.id}</div>
+                        <p className="text-xs text-plum/70">We look forward to pampering you, {confirmedBooking.customerName}!</p>
+                      </div>
+                      <div className="border border-hairline rounded-2xl p-4 text-xs space-y-2">
+                        <div className="flex justify-between"><span className="text-plum/60">Date &amp; Slot</span><span className="font-semibold">{confirmedBooking.date} · {confirmedBooking.slot}</span></div>
+                        <div className="flex justify-between"><span className="text-plum/60">Location</span><span className="font-semibold text-right max-w-[200px]">{confirmedBooking.location}</span></div>
+                        <div className="flex justify-between"><span className="text-plum/60">Stylist</span><span className="font-semibold">{confirmedBooking.stylist}</span></div>
+                        <div className="flex justify-between"><span className="text-plum/60">Services</span><span className="font-semibold text-right max-w-[200px]">{confirmedBooking.items.map(i => i.name).join(', ')}</span></div>
+                        <div className="flex justify-between border-t border-hairline pt-2 text-sm"><span className="font-semibold">Total</span><span className="font-semibold text-plum">{formatINR(confirmedBooking.total)}</span></div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <button onClick={() => window.print()} className="py-2.5 rounded-full border border-hairline text-xs font-semibold hover:bg-blush">Print Receipt</button>
+                        <a href={getWhatsAppShareUrl(confirmedBooking)} target="_blank" rel="noopener noreferrer" className="py-2.5 rounded-full bg-[#25D366] text-white text-xs font-semibold text-center">Share on WhatsApp</a>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      {bookingStep === 1 && (
+                        <div className="space-y-4">
+                          {cart.length === 0 ? (
+                            <p className="text-sm text-plum/60 text-center py-8">Your booking bag is empty. Add services from the menu to get started.</p>
+                          ) : (
+                            <div className="space-y-2.5">
+                              {cart.map((item) => (
+                                <div key={item.id} className="flex items-center justify-between border border-hairline rounded-xl p-3">
+                                  <div>
+                                    <div className="text-sm font-medium">{item.name}</div>
+                                    <div className="text-xs text-plum/60">{formatINR(item.price)}</div>
+                                  </div>
+                                  <button onClick={() => toggleCart(item)} className="text-xs text-rosewood hover:underline">Remove</button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="flex gap-2">
+                            <input type="text" placeholder="Promo code (GLAM15, FIRST10)" value={promoInput} onChange={(e) => setPromoInput(e.target.value)} className="flex-1 px-3 py-2 text-xs bg-ivory border border-hairline rounded-xl uppercase" />
+                            <button onClick={handleApplyPromo} className="px-4 py-2 text-xs font-semibold bg-plum text-ivory rounded-xl">Apply</button>
+                          </div>
+
+                          <label className="flex items-center justify-between text-xs text-plum/80">
+                            <span>Include 18% GST (sample toggle)</span>
+                            <input type="checkbox" checked={includeGst} onChange={(e) => setIncludeGst(e.target.checked)} className="accent-plum" />
+                          </label>
+
+                          <div className="border-t border-hairline pt-3 text-xs space-y-1.5">
+                            <div className="flex justify-between"><span>Subtotal</span><span>{formatINR(subtotal)}</span></div>
+                            {comboDiscount > 0 && <div className="flex justify-between text-rosewood"><span>Combo Discount ({comboRate * 100}%)</span><span>-{formatINR(comboDiscount)}</span></div>}
+                            {promoDiscount > 0 && <div className="flex justify-between text-rosewood"><span>Promo ({appliedPromo})</span><span>-{formatINR(promoDiscount)}</span></div>}
+                            {homeFee > 0 && <div className="flex justify-between"><span>At-Home Convenience Fee</span><span>{formatINR(homeFee)}</span></div>}
+                            {includeGst && <div className="flex justify-between text-plum/60"><span>GST (18%)</span><span>{formatINR(gstAmount)}</span></div>}
+                            <div className="flex justify-between text-sm font-semibold pt-2 border-t border-hairline"><span>Total</span><span>{formatINR(grandTotal)}</span></div>
+                          </div>
+                        </div>
+                      )}
+
+                      {bookingStep === 2 && (
+                        <div className="space-y-4">
+                          <div className="grid grid-cols-2 gap-3">
+                            <button onClick={() => setBookingMode('in-salon')} className={`p-4 rounded-2xl border text-left ${bookingMode === 'in-salon' ? 'border-gold bg-blush/60' : 'border-hairline'}`}>
+                              <div className="font-semibold text-sm">In-Salon Visit</div>
+                              <div className="text-xs text-plum/60">No extra fee</div>
+                            </button>
+                            <button onClick={() => setBookingMode('at-home')} className={`p-4 rounded-2xl border text-left ${bookingMode === 'at-home' ? 'border-gold bg-blush/60' : 'border-hairline'}`}>
+                              <div className="font-semibold text-sm">At-Home Service</div>
+                              <div className="text-xs text-plum/60">+{formatINR(SALON_CONFIG.atHomeFee)} fee</div>
+                            </button>
+                          </div>
+                          {bookingMode === 'in-salon' ? (
+                            <div className="space-y-2">
+                              {SALON_CONFIG.branches.map((b) => (
+                                <button key={b.id} onClick={() => setBranch(b.id)} className={`w-full text-left p-4 rounded-2xl border ${branch === b.id ? 'border-gold bg-blush/50' : 'border-hairline'}`}>
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div>
+                                      <div className="font-semibold text-sm">{b.name} · {b.area}</div>
+                                      <div className="text-xs text-plum/60">{b.address}</div>
+                                    </div>
+                                    <a
+                                      href={b.mapsUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="shrink-0 text-[11px] font-semibold text-rosewood underline hover:text-plum"
+                                    >
+                                      Maps
+                                    </a>
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              <input type="text" maxLength="6" placeholder="6-digit Indian Pincode" value={pincode} onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))} className="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-xl" />
+                              <textarea rows="3" placeholder="House/Flat No., Street, Landmark" value={address} onChange={(e) => setAddress(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-xl" />
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {bookingStep === 3 && (
+                        <div className="space-y-2.5">
+                          <button onClick={() => setSelectedStylist('any')} className={`w-full text-left p-3.5 rounded-2xl border ${selectedStylist === 'any' ? 'border-gold bg-blush/50' : 'border-hairline'}`}>
+                            <div className="font-semibold text-sm">Any Available Expert</div>
+                            <div className="text-xs text-plum/60">Fastest confirmation</div>
+                          </button>
+                          {STYLISTS.map((st) => (
+                            <button key={st.id} onClick={() => setSelectedStylist(st.id)} className={`w-full text-left p-3.5 rounded-2xl border flex items-center justify-between ${selectedStylist === st.id ? 'border-gold bg-blush/50' : 'border-hairline'}`}>
+                              <div>
+                                <div className="font-semibold text-sm">{st.name}</div>
+                                <div className="text-xs text-plum/60">{st.role} · {st.exp}</div>
+                              </div>
+                              <span className="text-xs font-semibold">★ {st.rating}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {bookingStep === 4 && (
+                        <div className="space-y-4">
+                          <input type="date" min={todayStr} value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-xl" />
+                          {Object.entries(TIME_SLOTS).map(([group, slots]) => (
+                            <div key={group}>
+                              <div className="text-xs font-semibold text-rosewood mb-2">{group}</div>
+                              <div className="grid grid-cols-3 gap-2">
+                                {slots.map((sl) => (
+                                  <button
+                                    key={sl.time}
+                                    disabled={sl.booked}
+                                    onClick={() => setSelectedSlot(sl.time)}
+                                    className={`py-2 text-xs rounded-xl border ${
+                                      sl.booked ? 'bg-hairline/40 text-plum/40 line-through cursor-not-allowed' : selectedSlot === sl.time ? 'bg-plum text-ivory border-plum' : 'bg-ivory border-hairline hover:border-gold'
+                                    }`}
+                                  >
+                                    {sl.booked ? 'Booked' : sl.time}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {bookingStep === 5 && (
+                        <div className="space-y-3">
+                          <input type="text" placeholder="Full Name *" value={customerName} onChange={(e) => setCustomerName(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-xl" />
+                          <div className="flex">
+                            <span className="px-3 py-2.5 text-sm bg-blush border border-r-0 border-hairline rounded-l-xl">+91</span>
+                            <input type="tel" maxLength="10" placeholder="10-digit mobile number *" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, ''))} className="flex-1 px-3.5 py-2.5 text-sm border border-hairline rounded-r-xl" />
+                          </div>
+                          <input type="email" placeholder="Email (optional)" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-xl" />
+                          <textarea rows="3" placeholder="Skin sensitivities, bridal outfit color, or notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full px-3.5 py-2.5 text-sm border border-hairline rounded-xl" />
+                        </div>
+                      )}
+
+                      {bookingStep === 6 && (
+                        <div className="space-y-4">
+                          <div className="text-xs bg-blush px-3 py-2 rounded-xl text-rosewood">Demo Checkout — No real payment is charged.</div>
+                          {[
+                            { id: 'salon', title: 'Pay at Salon', desc: 'Cash, UPI, or Card after your service' },
+                            { id: 'upi', title: 'UPI / QR Code (Preview)', desc: 'GPay, PhonePe, Paytm' },
+                            { id: 'card', title: 'Card / NetBanking (Preview)', desc: 'Visa, Mastercard, RuPay' }
+                          ].map((p) => (
+                            <button key={p.id} onClick={() => setPaymentMethod(p.id)} className={`w-full text-left p-4 rounded-2xl border ${paymentMethod === p.id ? 'border-gold bg-blush/50' : 'border-hairline'}`}>
+                              <div className="font-semibold text-sm">{p.title}</div>
+                              <div className="text-xs text-plum/60">{p.desc}</div>
+                            </button>
+                          ))}
+                          <div className="flex justify-between text-base font-semibold pt-3 border-t border-hairline">
+                            <span>Amount Payable</span><span>{formatINR(grandTotal)}</span>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {!confirmedBooking && (
+                  <div className="px-6 py-4 border-t border-hairline flex items-center justify-between gap-3">
+                    {bookingStep > 1 ? (
+                      <button onClick={() => setBookingStep((s) => s - 1)} className="px-5 py-2.5 rounded-full border border-hairline text-xs font-semibold">Back</button>
+                    ) : <div />}
+                    {bookingStep < 6 ? (
+                      <button onClick={handleNextStep} className="px-6 py-2.5 rounded-full bg-plum text-ivory text-xs font-semibold hover:bg-rosewood">Continue</button>
+                    ) : (
+                      <button onClick={handleConfirmBooking} className="px-6 py-2.5 rounded-full bg-gold text-plum text-xs font-semibold hover:bg-plum hover:text-ivory">Confirm Booking</button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* My Bookings Drawer */}
+          {myBookingsOpen && (
+            <div className="fixed inset-0 z-50 bg-plum/50 backdrop-blur-sm flex justify-end" onClick={() => setMyBookingsOpen(false)}>
+              <div className="w-full max-w-md bg-ivory h-full shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+                <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+                  <h2 className="font-serif text-xl text-plum">My Bookings</h2>
+                  <button onClick={() => setMyBookingsOpen(false)}><Icons.X className="w-5 h-5" /></button>
+                </div>
+                <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                  {bookings.length === 0 ? (
+                    <p className="text-sm text-plum/60 text-center py-10">No bookings saved yet.</p>
+                  ) : bookings.map((b) => (
+                    <div key={b.id} className="border border-hairline rounded-2xl p-4 space-y-2 text-xs">
+                      <div className="flex justify-between items-center">
+                        <span className="font-semibold text-plum">{b.id}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          b.status === 'Cancelled' ? 'bg-rosewood/15 text-rosewood' : 'bg-gold/20 text-plum'
+                        }`}>{b.status}</span>
+                      </div>
+                      <div className="text-plum/75">{b.date} · {b.slot}</div>
+                      <div className="text-plum/75">{b.items.map(i => i.name).join(', ')}</div>
+                      <div className="font-semibold">{formatINR(b.total)}</div>
+                      {b.status !== 'Cancelled' && (
+                        rescheduleId === b.id ? (
+                          <div className="flex gap-2 pt-2">
+                            <input type="date" min={todayStr} defaultValue={b.date} id={`d-${b.id}`} className="flex-1 border border-hairline rounded-lg px-2 py-1" />
+                            <button onClick={() => handleRescheduleSave(b.id, document.getElementById(`d-${b.id}`).value, '04:30 PM')} className="px-3 py-1 bg-plum text-ivory rounded-lg">Save</button>
+                          </div>
+                        ) : (
+                          <div className="flex gap-2 pt-2">
+                            <button onClick={() => setRescheduleId(b.id)} className="px-3 py-1 border border-hairline rounded-full">Reschedule</button>
+                            <button onClick={() => handleCancelBooking(b.id)} className="px-3 py-1 text-rosewood border border-rosewood/30 rounded-full">Cancel</button>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Gallery Lightbox */}
+          {lightboxItem && (
+            <div className="fixed inset-0 z-50 bg-plum/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setLightboxItem(null)}>
+              <div className="bg-ivory rounded-3xl max-w-md w-full p-6 space-y-4 border border-hairline" onClick={(e) => e.stopPropagation()}>
+                <div className="flex justify-between items-center">
+                  <h3 className="font-serif text-xl">{lightboxItem.title}</h3>
+                  <button onClick={() => setLightboxItem(null)}><Icons.X className="w-5 h-5" /></button>
+                </div>
+                <BeforeAfterSlider item={lightboxItem} />
+                <button
+                  onClick={() => {
+                    const srv = SERVICES.find((s) => s.id === lightboxItem.serviceId);
+                    if (srv) toggleCart(srv);
+                    setLightboxItem(null);
+                    setBookingOpen(true);
+                  }}
+                  className="w-full py-2.5 rounded-full bg-plum text-ivory text-xs font-semibold"
+                >
+                  Book This Look
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Account Slide-Over Drawer */}
+          {accountOpen && (
+            <div className="fixed inset-0 z-50 bg-plum/50 backdrop-blur-sm flex justify-end" onClick={() => setAccountOpen(false)}>
+              <div className="w-full max-w-md bg-ivory h-full shadow-2xl flex flex-col animate-fadeIn" onClick={(e) => e.stopPropagation()}>
+                <div className="px-6 py-4 border-b border-hairline flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-full bg-blush border border-gold flex items-center justify-center text-rosewood font-serif text-sm">
+                      {userProfile ? userProfile.name.charAt(0).toUpperCase() : <Icons.User className="w-4 h-4" />}
+                    </div>
+                    <div>
+                      <h2 className="font-serif text-lg text-plum leading-tight">{userProfile ? userProfile.name : 'My Account'}</h2>
+                      <p className="text-[11px] text-plum/60">{userProfile ? `Member since ${userProfile.memberSince}` : 'Sign in or create your beauty profile'}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setAccountOpen(false)} aria-label="Close account drawer" className="p-1.5 rounded-full hover:bg-blush"><Icons.X className="w-5 h-5" /></button>
+                </div>
+
+                {!userProfile ? (
+                  <div className="flex-1 overflow-y-auto p-6">
+                    <form onSubmit={handleAccountSave} className="space-y-4">
+                      <div className="bg-blush/60 border border-hairline rounded-2xl p-4 text-xs text-plum/80 leading-relaxed">
+                        Save your details once for faster bookings, track your appointments, view saved favorites, and earn Glam rewards.
+                      </div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-[11px] font-medium text-plum/70 mb-1">Full Name *</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Priya Sharma"
+                            value={authForm.name}
+                            onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                            className="w-full px-3.5 py-2.5 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-plum/70 mb-1">Mobile Number *</label>
+                          <div className="flex">
+                            <span className="px-3 py-2.5 text-sm bg-blush border border-r-0 border-hairline rounded-l-xl">+91</span>
+                            <input
+                              type="tel"
+                              maxLength="10"
+                              placeholder="10-digit number"
+                              value={authForm.phone}
+                              onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value.replace(/\D/g, '') })}
+                              className="flex-1 px-3.5 py-2.5 text-sm bg-ivory border border-hairline rounded-r-xl focus:outline-none focus:border-gold"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-plum/70 mb-1">Email (optional)</label>
+                          <input
+                            type="email"
+                            placeholder="you@example.com"
+                            value={authForm.email}
+                            onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                            className="w-full px-3.5 py-2.5 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-plum/70 mb-1">Saved Address for At-Home Visits (optional)</label>
+                          <textarea
+                            rows="2"
+                            placeholder="House/Flat No., Street, Landmark"
+                            value={authForm.address}
+                            onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}
+                            className="w-full px-3.5 py-2.5 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                          />
+                        </div>
+                      </div>
+                      <button type="submit" className="w-full py-3 rounded-full bg-plum text-ivory text-sm font-semibold hover:bg-rosewood transition">
+                        Create / Sign In to Account
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <>
+                    <div className="px-6 pt-3 border-b border-hairline flex gap-4 text-xs font-medium">
+                      {[
+                        { id: 'profile', label: 'Profile' },
+                        { id: 'favorites', label: `Favorites (${favorites.length})` },
+                        { id: 'bookings', label: `Bookings (${bookings.length})` }
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          onClick={() => setAccountTab(tab.id)}
+                          className={`pb-2.5 border-b-2 transition ${accountTab === tab.id ? 'border-gold text-plum' : 'border-transparent text-plum/55 hover:text-plum'}`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-6 space-y-5">
+                      {accountTab === 'profile' && (
+                        <div className="space-y-5">
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="bg-blush/70 border border-hairline rounded-2xl p-4">
+                              <div className="text-[10px] uppercase tracking-wider text-rosewood font-semibold">Glam Points</div>
+                              <div className="font-serif text-2xl text-plum mt-0.5">{userProfile.loyaltyPoints + bookings.length * 100}</div>
+                            </div>
+                            <div className="bg-blush/70 border border-hairline rounded-2xl p-4">
+                              <div className="text-[10px] uppercase tracking-wider text-rosewood font-semibold">Saved Gifts</div>
+                              <div className="font-serif text-2xl text-plum mt-0.5">{savedGifts.length}</div>
+                            </div>
+                          </div>
+
+                          <form onSubmit={handleAccountSave} className="space-y-3">
+                            <div className="text-xs font-semibold text-plum">Edit Profile Details</div>
+                            <input
+                              type="text"
+                              placeholder="Full Name"
+                              value={authForm.name}
+                              onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                              className="w-full px-3.5 py-2 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                            />
+                            <input
+                              type="tel"
+                              maxLength="10"
+                              placeholder="10-digit Mobile Number"
+                              value={authForm.phone}
+                              onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value.replace(/\D/g, '') })}
+                              className="w-full px-3.5 py-2 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                            />
+                            <input
+                              type="email"
+                              placeholder="Email"
+                              value={authForm.email}
+                              onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                              className="w-full px-3.5 py-2 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                            />
+                            <textarea
+                              rows="2"
+                              placeholder="Saved Address"
+                              value={authForm.address}
+                              onChange={(e) => setAuthForm({ ...authForm, address: e.target.value })}
+                              className="w-full px-3.5 py-2 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                            />
+                            <button type="submit" className="w-full py-2.5 rounded-full bg-plum text-ivory text-xs font-semibold hover:bg-rosewood transition">
+                              Save Changes
+                            </button>
+                          </form>
+
+                          <button
+                            onClick={handleLogout}
+                            className="w-full py-2.5 rounded-full border border-rosewood/30 text-rosewood text-xs font-semibold hover:bg-blush flex items-center justify-center gap-1.5 transition"
+                          >
+                            <Icons.LogOut className="w-3.5 h-3.5" /> Sign Out
+                          </button>
+                        </div>
+                      )}
+
+                      {accountTab === 'favorites' && (
+                        <div className="space-y-3">
+                          {favorites.length === 0 ? (
+                            <p className="text-sm text-plum/60 text-center py-8">No favorite services yet. Tap the heart icon on any service to save it here.</p>
+                          ) : (
+                            SERVICES.filter((s) => favorites.includes(s.id)).map((s) => {
+                              const inCart = cart.some((i) => i.id === s.id);
+                              return (
+                                <div key={s.id} className="border border-hairline rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <div className="text-sm font-medium text-plum truncate">{s.name}</div>
+                                    <div className="text-xs text-plum/60">{formatINR(s.price)} · {s.duration} min</div>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0">
+                                    <button
+                                      onClick={() => toggleCart(s)}
+                                      className={`text-[11px] font-semibold px-3 py-1.5 rounded-full transition ${inCart ? 'bg-blush text-plum border border-gold' : 'bg-plum text-ivory'}`}
+                                    >
+                                      {inCart ? 'Added' : 'Add'}
+                                    </button>
+                                    <button onClick={() => toggleFavorite(s.id)} aria-label="Remove favorite" className="text-rosewood p-1">
+                                      <Icons.X className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                              );
+                            })
+                          )}
+                        </div>
+                      )}
+
+                      {accountTab === 'bookings' && (
+                        <div className="space-y-3">
+                          {bookings.length === 0 ? (
+                            <p className="text-sm text-plum/60 text-center py-8">No appointments booked yet.</p>
+                          ) : bookings.map((b) => (
+                            <div key={b.id} className="border border-hairline rounded-2xl p-3.5 space-y-1.5 text-xs">
+                              <div className="flex justify-between items-center">
+                                <span className="font-semibold text-plum">{b.id}</span>
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${b.status === 'Cancelled' ? 'bg-rosewood/15 text-rosewood' : 'bg-gold/20 text-plum'}`}>{b.status}</span>
+                              </div>
+                              <div className="text-plum/75">{b.date} · {b.slot}</div>
+                              <div className="text-plum/70 truncate">{b.items.map(i => i.name).join(', ')}</div>
+                              <div className="font-semibold text-plum">{formatINR(b.total)}</div>
+                            </div>
+                          ))}
+                          <button
+                            onClick={() => { setAccountOpen(false); setMyBookingsOpen(true); }}
+                            className="w-full py-2.5 rounded-full border border-hairline text-xs font-semibold hover:bg-blush transition"
+                          >
+                            Manage &amp; Reschedule in My Bookings
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Festive Offer Welcome Popup */}
+          {offerPopupOpen && (
+            <div className="fixed inset-0 z-50 bg-plum/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOfferPopupOpen(false)}>
+              <div className="relative w-full max-w-md rounded-3xl overflow-hidden bg-ivory border border-gold/60 shadow-2xl animate-fadeIn" onClick={(e) => e.stopPropagation()}>
+                <div className="bg-plum text-ivory px-6 pt-6 pb-5 relative">
+                  <button
+                    onClick={() => { setOfferPopupOpen(false); setOfferPopupDismissed(true); }}
+                    aria-label="Close festive offer popup"
+                    className="absolute top-4 right-4 w-8 h-8 rounded-full bg-ivory/10 hover:bg-ivory/20 flex items-center justify-center text-ivory"
+                  >
+                    <Icons.X className="w-4 h-4" />
+                  </button>
+                  <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-gold bg-ivory/10 px-3 py-1 rounded-full mb-3">
+                    <Icons.Sparkles className="w-3 h-3" /> Jhansi Bridal &amp; Festive Pass
+                  </div>
+                  <h3 className="font-serif text-2xl sm:text-3xl leading-tight">
+                    Get <span className="italic text-gold">15% Off</span> Your Glow Ritual
+                  </h3>
+                  <p className="text-xs text-ivory/75 mt-1.5">
+                    Register your email for festive offers and auto-apply code <strong className="text-gold">GLAM15</strong>.
+                  </p>
+                </div>
+
+                <div className="p-6 space-y-4">
+                  <form onSubmit={handleOfferPopupSubmit} className="space-y-3">
+                    <input
+                      type="email"
+                      placeholder="Enter your email address"
+                      value={popupEmail}
+                      onChange={(e) => setPopupEmail(e.target.value)}
+                      className="w-full px-4 py-3 text-sm bg-ivory border border-hairline rounded-xl focus:outline-none focus:border-gold"
+                    />
+                    <button
+                      type="submit"
+                      disabled={popupLoading}
+                      className="w-full py-3 rounded-full bg-plum text-ivory text-sm font-semibold hover:bg-rosewood transition disabled:opacity-60"
+                    >
+                      {popupLoading ? 'Unlocking...' : 'Claim 15% Festive Offer'}
+                    </button>
+                  </form>
+                  {popupMsg && (
+                    <div className="text-xs text-center text-rosewood bg-blush border border-gold/40 rounded-xl px-3 py-2 font-medium">
+                      {popupMsg}
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between text-[11px] text-plum/60 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => { setAppliedPromo('GLAM15'); setOfferPopupOpen(false); notify('Code GLAM15 applied!'); }}
+                      className="underline hover:text-plum"
+                    >
+                      Skip &amp; apply GLAM15
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setOfferPopupOpen(false); setOfferPopupDismissed(true); }}
+                      className="hover:text-plum"
+                    >
+                      Don’t show again
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Service Detail Popup Modal */}
+          {serviceDetailModal && (
+            <div className="fixed inset-0 z-50 bg-plum/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setServiceDetailModal(null)}>
+              <div className="w-full max-w-md rounded-3xl overflow-hidden bg-ivory border border-hairline shadow-2xl animate-fadeIn" onClick={(e) => e.stopPropagation()}>
+                <div className="relative">
+                  <ServiceImage category={serviceDetailModal.category} />
+                  <button
+                    onClick={() => setServiceDetailModal(null)}
+                    aria-label="Close service details"
+                    className="absolute top-3 right-3 w-8 h-8 rounded-full bg-ivory/90 text-plum flex items-center justify-center shadow"
+                  >
+                    <Icons.X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-widest text-rosewood font-semibold">{serviceDetailModal.category}</div>
+                    <h3 className="font-serif text-2xl text-plum mt-0.5">{serviceDetailModal.name}</h3>
+                    <p className="text-xs sm:text-sm text-plum/75 mt-2 leading-relaxed">{serviceDetailModal.desc}</p>
+                  </div>
+                  <div className="flex items-center justify-between bg-blush/60 border border-hairline rounded-2xl px-4 py-3 text-xs">
+                    <div>
+                      <div className="text-plum/60">Starting Price</div>
+                      <div className="text-base font-semibold text-plum">{formatINR(serviceDetailModal.price)}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-plum/60">Duration</div>
+                      <div className="text-sm font-semibold text-plum">{serviceDetailModal.duration} mins</div>
+                    </div>
+                  </div>
+                  <div className="flex gap-2.5">
+                    <button
+                      onClick={() => {
+                        const inCart = cart.some((i) => i.id === serviceDetailModal.id);
+                        if (!inCart) toggleCart(serviceDetailModal);
+                        setServiceDetailModal(null);
+                        setConfirmedBooking(null);
+                        setBookingStep(1);
+                        setBookingOpen(true);
+                      }}
+                      className="flex-1 py-3 rounded-full bg-plum text-ivory text-xs font-semibold hover:bg-rosewood transition"
+                    >
+                      Book Now
+                    </button>
+                    <a
+                      href={`https://wa.me/${SALON_CONFIG.whatsappNumber}?text=${encodeURIComponent(`Hi thewomensglam! I want to know more about ${serviceDetailModal.name}.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-3 rounded-full border border-hairline text-xs font-semibold text-plum hover:bg-blush transition flex items-center gap-1.5"
+                    >
+                      <Icons.MessageCircle className="w-3.5 h-3.5 text-[#25D366]" /> Ask
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Toast */}
+          {toast && (
+            <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-plum text-ivory text-xs font-medium px-5 py-2.5 rounded-full shadow-lg animate-fadeIn">
+              {toast}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
